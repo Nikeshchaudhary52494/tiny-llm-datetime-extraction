@@ -118,6 +118,44 @@ part it will always get right (computing the date).
 
 ---
 
+## Ablation — is the hybrid *architecture* alone enough?
+
+The hybrid moves the math to code. Fair question: **do we even need the
+fine-tune, or does the Python resolver carry it?** So we ran the **base model
+through the exact same hybrid pipeline** — same intent prompt, same resolver
+doing all the arithmetic — with **no fine-tuning**.
+
+| Setup | Date | Time | Offset | **Exact** |
+|---|---|---|---|---|
+| Base model, plain prompt (Stage 0) | 31% | 63% | 41% | **7%** |
+| **Base model + Python resolver** (architecture only) | 26% | 49% | 51% | **12%** |
+| Fine-tuned, pure LLM (Stage 3) | 71% | 100% | 100% | **71%** |
+| **Fine-tuned + Python resolver** (hybrid) | 100% | 100% | 100% | **🏆 100%** |
+
+**Handing the base model the Python crutch barely helped: 7% → 12%.** The
+resolver's math is perfect — but the base model feeds it *garbage intent*:
+it classifies almost everything as `next_weekday`, hallucinates weekdays like
+`"afternoon"`, drops the timezone, and even emits invalid values like
+`"rel":"next_weekdays"` that **crash** the resolver. Garbage in, garbage out.
+
+So the architecture is **not** the magic on its own:
+
+```
+architecture alone (base + resolver) ......... 12%   ← not enough
+fine-tuning alone (pure LLM, Stage 3) ........ 71%   ← hits the arithmetic wall
+architecture + fine-tuning (hybrid) .......... 100%  ← both
+```
+
+Fine-tuning makes the **extraction** reliable; the architecture makes the
+**math** exact. Neither alone gets you there — the clever design only pays off
+once the model is trained to feed it clean intent.
+
+```bash
+./.venv/bin/python eval_hybrid.py      # no adapter = base model → 12/100
+```
+
+---
+
 ## Repo layout
 
 ```
