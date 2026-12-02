@@ -1,0 +1,13 @@
+# MLX environment
+.venv/
+
+# base model weights (~1GB — re-download from HuggingFace: Qwen/Qwen2.5-0.5B-Instruct)
+models/
+
+# python
+__pycache__/
+*.pyc
+
+# logs / os
+*.log
+.DS_Store

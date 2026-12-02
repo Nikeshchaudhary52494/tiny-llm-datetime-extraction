@@ -1,0 +1,2 @@
+# Apple Silicon only (MLX uses Metal). Python 3.13.
+mlx-lm>=0.32
